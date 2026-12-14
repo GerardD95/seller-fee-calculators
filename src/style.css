@@ -1,4 +1,4 @@
-:root{--paper:#f4ead8;--paper2:#fbf5e9;--ink:#1d2433;--ink2:#4a5163;--kraft:#c9a36b;--rule:#d9c7a3;--stamp:#c8321f;--stamp-d:#9f2415;--leaf:#1f7a4d;--leaf-bg:#e3f1e6;--lose-bg:#fbe4df;--r:14px;
+:root{--paper:#eef1f6;--paper2:#fff;--ink:#1d2433;--ink2:#4a5163;--kraft:#f0a98a;--rule:#d3d9e4;--stamp:#c2410c;--stamp-d:#9a3412;--neg:#c8321f;--leaf:#1f7a4d;--leaf-bg:#e3f1e6;--lose-bg:#fbe4df;--r:14px;
 --font:ui-rounded,"SF Pro Rounded","Nunito","Avenir Next","Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
@@ -87,3 +87,30 @@ footer a{color:var(--ink)}
 @media(min-width:820px){.bar{display:none}}
 @media(max-width:819px){footer{padding-bottom:90px}}
 @media(max-width:480px){.lede{font-size:1rem;margin-bottom:6px}.tag{padding:6px 14px 6px 22px;min-height:44px}}
+
+html[data-p=ebay]{--stamp:#0b5fd1;--stamp-d:#084aa5;--kraft:#9cc2f5}
+html[data-p=amazon]{--stamp:#232f3e;--stamp-d:#0f1720;--kraft:#febd69}
+html[data-p=gumroad]{--stamp:#c4177a;--stamp-d:#9b0f5e;--kraft:#f5a3d2}
+body{background-image:none}
+.hero.pos{color:var(--stamp)}.hero.neg{color:var(--neg)}.neg{color:var(--neg)}
+.pos{color:var(--leaf)}.hero.pos{color:var(--stamp)}
+.tag[aria-pressed=true]{background:var(--stamp);border-color:var(--stamp)}
+.tags{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;margin:6px -2px}
+.tags::-webkit-scrollbar{display:none}
+.tag{flex:0 0 auto}
+.segs{display:flex;width:100%;max-width:420px}
+.seg{flex:1;padding:8px 10px;font-size:.95rem;white-space:nowrap}
+.segs .seg[aria-pressed=true]{background:var(--stamp)}
+.seg[aria-pressed=true]{color:#fff}
+.bar{border-top-color:var(--kraft)}.bar[hidden]{display:none}
+.bar b.pos{color:#9be3b7}
+.tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0 0}
+.linkbtn{font:inherit;font-weight:700;background:none;border:2px solid var(--ink);border-radius:8px;min-height:40px;padding:4px 12px;cursor:pointer;color:var(--ink)}
+.linkbtn:hover{background:var(--paper)}
+.digital{margin:10px 0 0;font-size:.95rem}
+.tip{border-left:6px solid var(--kraft);background:var(--paper);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0;font-size:.9rem}
+details.faq summary{list-style:none;display:flex;justify-content:space-between;gap:10px;font-weight:800;cursor:pointer;min-height:44px;align-items:center}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"+";font-size:1.4rem;font-weight:900;color:var(--stamp)}
+details.faq[open] summary::after{content:"\2212"}
+@media(max-width:480px){.intro .lede{display:none}h1{font-size:1.35rem}.slip{padding:14px 12px 12px}}

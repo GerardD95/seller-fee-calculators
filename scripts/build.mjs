@@ -131,7 +131,7 @@ const layout = ({ slug, depth, title, desc, h1, body, ld, nav }) => {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${canonical}">
-<meta name="theme-color" content="#f4ead8">
+<meta name="theme-color" content="#eef1f6">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
@@ -143,7 +143,7 @@ const layout = ({ slug, depth, title, desc, h1, body, ld, nav }) => {
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="${up || './'}"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="22" rx="4" fill="#f4ead8" stroke="#1d2433" stroke-width="2.5"/><path d="M9 12h14M9 17h9" stroke="#1d2433" stroke-width="2.5" stroke-linecap="round"/><circle cx="23" cy="21" r="4" fill="#c8321f"/></svg>Seller Fee Calculators</a>
+<a class="brand" href="${up || './'}"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="22" rx="4" fill="#fff" stroke="#1d2433" stroke-width="2.5"/><path d="M9 12h14M9 17h9" stroke="#1d2433" stroke-width="2.5" stroke-linecap="round"/><circle cx="23" cy="21" r="4" fill="#c2410c"/></svg>Seller Fee Calculators</a>
 <nav class="main" aria-label="Main">${nav}</nav>
 </div></header>
 <main id="main" class="wrap">
@@ -171,7 +171,7 @@ const webApp = (name, url, desc) => ({
 });
 const crumbs = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) });
 const faqLd = (faq) => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
-const faqHtml = (faq) => faq.map(([q, a]) => `<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+const faqHtml = (faq) => faq.map(([q, a], i) => `<details class="faq"${i === 0 ? ' open' : ''}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 
 const pages = [];
 const write = (rel, html) => {
@@ -265,7 +265,7 @@ ${calcBlock(id, '../')}
 write('404.html', layout({ slug: '404.html', depth: 0, title: 'Page not found | Seller Fee Calculators', desc: 'Page not found.', body: `<section class="intro"><h1>That page is not here</h1><p class="lede"><a href="${BASE}">Go to the calculators</a></p></section>`, ld: { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Not found' }, nav: navFor(BASE, null) }).replace(/(href|src)="(\.\/|)(style\.css|favicon\.svg|count\.js)"/g, `$1="${BASE}$3"`));
 
 for (const f of ['style.css', 'app.js', 'fees.js', 'calc.js', 'count.js']) fs.copyFileSync(path.join('src', f), path.join(dist, f));
-fs.writeFileSync(path.join(dist, 'favicon.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="22" rx="4" fill="#f4ead8" stroke="#1d2433" stroke-width="2.5"/><path d="M9 12h14M9 17h9" stroke="#1d2433" stroke-width="2.5" stroke-linecap="round"/><circle cx="23" cy="21" r="4" fill="#c8321f"/></svg>');
+fs.writeFileSync(path.join(dist, 'favicon.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="22" rx="4" fill="#fff" stroke="#1d2433" stroke-width="2.5"/><path d="M9 12h14M9 17h9" stroke="#1d2433" stroke-width="2.5" stroke-linecap="round"/><circle cx="23" cy="21" r="4" fill="#c2410c"/></svg>');
 fs.writeFileSync(path.join(dist, `${key}.txt`), key);
 fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${SITE}${p}</loc><lastmod>${VERIFIED}</lastmod></url>`).join('\n')}\n</urlset>\n`);

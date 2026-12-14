@@ -19,6 +19,7 @@ function init(el) {
     target: '30',
     targetType: 'margin',
     quantity: '1',
+    goal: '30',
     otherCost: '',
     adPct: '',
     taxPct: '',
@@ -33,8 +34,10 @@ function init(el) {
     const field = (id, label, value, extra = '') => `<div class="f"><label for="${id}">${label}</label><input id="${id}" data-k="${id}" inputmode="decimal" autocomplete="off" value="${esc(value)}" ${extra}></div>`;
     const sel = (id, label, options, value, data) => `<div class="f"><label for="${id}">${label}</label><select id="${id}" ${data}>${options.map((o) => `<option value="${esc(o.value)}"${o.value === value ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select></div>`;
     const cur = '<span class="cur"></span>';
+    const compact = matchMedia('(max-width:819px)').matches;
+    document.documentElement.dataset.p = s.platform;
     const tags = ORDER.map((id) => `<button type="button" class="tag" data-platform="${id}" aria-pressed="${id === s.platform}">${PLATFORMS[id].name}</button>`).join('');
-    const modes = [['keep', 'What do I keep?'], ['charge', 'What should I charge?']].map(([m, l]) => `<button type="button" class="seg" data-mode="${m}" aria-pressed="${s.mode === m}">${l}</button>`).join('');
+    const modes = [['keep', 'What I keep'], ['charge', 'What to charge']].map(([m, l]) => `<button type="button" class="seg" data-mode="${m}" aria-pressed="${s.mode === m}">${l}</button>`).join('');
     const optHtml = (f) => {
       const hidden = f.showIf && !Object.entries(f.showIf).every(([k, v]) => (s.opts[s.platform + k] ?? p.fields.find((x) => x.id === k).default) === v);
       const wrap = hidden ? ' hidden' : '';
@@ -43,6 +46,7 @@ function init(el) {
       return `<div class="f"${wrap} data-show="${esc(JSON.stringify(f.showIf || {}))}"><label for="o-${f.id}">${esc(f.label)}</label><input id="o-${f.id}" data-opt="${f.id}" inputmode="decimal" value="${esc(optFor(f))}">${hint}</div>`;
     };
     const primaryOpts = p.fields.filter((f) => f.primary).map(optHtml).join('');
+    const shipRow = p.hasShipping ? `<div class="row2">${field('shipCharged', `Shipping you charge the buyer ${cur}`, s.shipCharged)}${field('shipCost', `Shipping you pay ${cur}`, s.shipCost)}</div>` : '';
     const platOpts = p.fields.filter((f) => !f.primary).map(optHtml).join('');
     const taxField = p.id === 'etsy' || p.id === 'ebay' ? field('taxPct', 'Sales tax the buyer pays (%)', s.taxPct, 'placeholder="0"') + '<small class="hint">Both platforms charge fees on the tax too. Leave 0 if you are unsure.</small>' : '';
     el.innerHTML = `
@@ -51,18 +55,21 @@ function init(el) {
       <div class="grid">
         <form class="card form" novalidate onsubmit="return false">
           <div class="row2">
-            ${s.mode === 'keep' ? field('price', `Selling price ${cur}`, s.price) : `<div class="f"><label for="target">${s.targetType === 'margin' ? 'Profit margin you want (%)' : 'Profit you want per item'}</label><input id="target" data-k="target" inputmode="decimal" value="${esc(s.target)}"></div>`}
+            ${s.mode === 'keep' ? field('price', `Selling price ${cur}`, s.price) : `<div class="f"><label for="target">${s.targetType === 'margin' ? 'I want to keep this margin (%)' : 'I want to keep this much per item'}</label><input id="target" data-k="target" inputmode="decimal" value="${esc(s.target)}"></div>`}
             ${s.mode === 'keep' ? field('cost', `What the item cost you ${cur}`, s.cost) : field('cost', `What the item cost you ${cur}`, s.cost)}
           </div>
           ${s.mode === 'charge' ? sel('targetType', 'I want to set my…', [{ value: 'margin', label: 'profit margin (%)' }, { value: 'profit', label: 'profit per item' }], s.targetType, 'data-k="targetType"') : ''}
-          ${p.hasShipping ? `<div class="row2">${field('shipCharged', `Shipping you charge the buyer ${cur}`, s.shipCharged)}${field('shipCost', `Shipping you pay ${cur}`, s.shipCost)}</div>` : ''}
+          ${s.mode === 'charge' ? '<p class="hint">The price you get already includes every fee below, so the profit you ask for is what stays with you.</p>' : ''}
+          ${p.hasShipping && !compact ? shipRow : ''}
           ${primaryOpts}
           <details class="more"${s.open ? ' open' : ''}>
-            <summary>More details (fees, ads, tax)</summary>
+            <summary>${compact && p.hasShipping ? 'More details (shipping, fees, ads, tax)' : 'More details (fees, ads, tax)'}</summary>
+            ${compact ? shipRow : ''}
             ${field('quantity', 'How many do you sell?', s.quantity)}
             ${sel('variant', p.variantLabel, p.variants, s.opts[s.platform + 'variant'] ?? p.defaultVariant, 'data-opt="variant"')}
             ${platOpts}
             ${field('otherCost', `Other costs per item (packaging, labels) ${cur}`, s.otherCost, 'placeholder="0"')}
+            ${field('goal', 'Margin goal for the “price for” figure (%)', s.goal, 'placeholder="30"')}
             ${field('adPct', 'Ad spend (% of price)', s.adPct, 'placeholder="0"')}
             ${taxField}
             ${field('incomeTaxPct', 'Income tax to set aside (% of profit)', s.incomeTaxPct, 'placeholder="0"')}
@@ -100,10 +107,11 @@ function init(el) {
     const lose = r.profit < 0;
     const out = document.getElementById('out');
     const be = breakEvenPrice(input);
-    const p30 = solvePrice(input, { margin: 30 });
+    const goal = Math.min(90, Math.max(1, parseFloat(String(s.goal).replace(',', '.')) || 30));
+    const p30 = solvePrice(input, { margin: goal });
     const row = (l, v, cls = '') => `<li class="${cls}"><span>${esc(l)}</span><i></i><b>${v}</b></li>`;
     const heroLine = s.mode === 'charge'
-      ? `<p class="kicker">To hit your target, charge</p><p class="hero" role="status">${price === null ? 'n/a' : money(c, price)}</p><p class="sub">${price === null ? esc(note) : `You keep ${money(c, r.profit)} per item (${pct(r.margin)} margin)`}</p>`
+      ? `<p class="kicker">Charge</p><p class="hero" role="status">${price === null ? 'n/a' : money(c, price)}</p><p class="sub">${price === null ? esc(note) : `→ you keep ${money(c, r.profit)} per item (${pct(r.margin)} margin)`}</p>`
       : `<p class="kicker">${lose ? 'You lose' : heroLabel}</p><p class="hero ${lose ? 'neg' : 'pos'}" role="status">${money(c, Math.abs(r.profit))}</p><p class="sub">${lose ? 'on every sale, ' : ''}${pct(r.margin)} margin${r.qty > 1 ? ` · ${money(c, r.totals.profit)} on ${r.qty} sold` : ''}</p>`;
     out.innerHTML = `<div class="slip ${lose ? 'lose' : ''}">
       ${heroLine}
@@ -121,10 +129,13 @@ function init(el) {
       <dl class="facts">
         <div><dt>Total fees</dt><dd>${money(c, r.fees)} <small>(${r.revenue ? pct(r.fees / r.revenue) : '0.0%'} of sale)</small></dd></div>
         <div><dt>Break-even price</dt><dd>${be === null ? 'n/a' : money(c, be)}</dd></div>
-        <div><dt>Price for 30% margin</dt><dd>${p30 === null ? 'n/a' : money(c, p30)}</dd></div>
+        <div><dt>Price for ${goal}% margin</dt><dd>${p30 === null ? 'n/a' : money(c, p30)}</dd></div>
         ${r.roi !== null ? `<div><dt>Return on cost</dt><dd>${pct(r.roi)}</dd></div>` : ''}
       </dl>
-      <p class="src">Rates checked ${esc(el.dataset.verified)} · <a href="${esc(p.sources[0].url)}" rel="noopener">${esc(p.sources[0].label)}</a> · <a href="${esc(el.dataset.sources)}">all sources</a></p>
+      <p class="src">Rates checked ${esc(el.dataset.verified)} · <a href="${esc(p.sources[0].url)}" rel="noopener">${esc(p.sources[0].label)}</a> · <a href="${esc(el.dataset.sources)}">all sources</a> · <a href="https://github.com/GerardD95/seller-fee-calculators/issues/new?title=Wrong%20rate%3A%20${esc(p.name)}" rel="noopener">Report a wrong rate</a></p>
+      <p class="src">Excludes VAT and income tax unless you add them under More details.</p>
+      ${s.platform === 'etsy' ? '<p class="tip">Sales from Etsy Offsite Ads add 12–15%. Switch it on under More details.</p>' : ''}
+      <div class="tools"><button type="button" class="linkbtn" id="copy">Copy result</button><span id="copied" class="hint" role="status"></span></div>
     </div>`;
 
     const bar = document.getElementById('bar');
@@ -134,8 +145,23 @@ function init(el) {
       const x = calculate(inputFor(id, cmpPrice));
       return { id, x };
     }).sort((a, b) => b.x.profit - a.x.profit);
-    const bestId = rows.find((q) => PLATFORMS[q.id].hasShipping)?.id;
-    document.getElementById('cmpout').innerHTML = `<table><thead><tr><th scope="col">Platform</th><th scope="col">Fees</th><th scope="col">You keep</th><th scope="col">Margin</th></tr></thead><tbody>${rows.map(({ id, x }) => `<tr${id === s.platform ? ' class="cur-row"' : ''}><th scope="row">${PLATFORMS[id].name}${id === bestId ? ' <span class="best">best</span>' : id === 'gumroad' ? ' <small class="dig">digital: no shipping</small>' : ''}</th><td>${money(x.currency, x.fees)}</td><td class="${x.profit < 0 ? 'neg' : 'pos'}">${money(x.currency, x.profit)}</td><td>${pct(x.margin)}</td></tr>`).join('')}</tbody></table><p class="hint">Uses each platform's default category and your price, cost and shipping. Currencies differ if you picked a non-US Etsy country. Gumroad is for digital products, so shipping is ignored and it is not ranked.</p>`;
+    const phys = rows.filter((q) => PLATFORMS[q.id].hasShipping);
+    const dig = rows.find((q) => !PLATFORMS[q.id].hasShipping);
+    const bestId = phys[0]?.id;
+    watch();
+    document.getElementById('cmpout').innerHTML = `<table><thead><tr><th scope="col">Platform</th><th scope="col">Fees</th><th scope="col">You keep</th><th scope="col">Margin</th></tr></thead><tbody>${phys.map(({ id, x }) => `<tr${id === s.platform ? ' class="cur-row"' : ''}><th scope="row">${PLATFORMS[id].name}${id === bestId ? ' <span class="best">best</span>' : ''}</th><td>${money(x.currency, x.fees)}</td><td class="${x.profit < 0 ? 'neg' : 'pos'}">${money(x.currency, x.profit)}</td><td>${pct(x.margin)}</td></tr>`).join('')}</tbody></table><p class="hint">Uses each platform's default category and your price, cost and shipping. Currencies differ if you picked a non-US Etsy country. Ranked by what you keep.</p>${dig ? `<p class="digital"><strong>Digital product?</strong> On Gumroad the same price keeps you ${money(dig.x.currency, dig.x.profit)} (${pct(dig.x.margin)}). Not ranked: digital goods have no shipping.</p>` : ''}`;
+  }
+
+  let io = null;
+  let inView = false;
+  function watch() {
+    const b = document.getElementById('bar');
+    if (b) b.hidden = inView || !('IntersectionObserver' in window);
+    if (!('IntersectionObserver' in window)) return;
+    io ??= new IntersectionObserver((en) => { inView = en[0].isIntersecting; const x = document.getElementById('bar'); if (x) x.hidden = inView; });
+    io.disconnect();
+    const o = document.querySelector('.slip');
+    if (o) io.observe(o);
   }
 
   function toggleShowIf() {
@@ -163,6 +189,11 @@ function init(el) {
       toggleShowIf();
     } else return;
     update();
+  });
+  el.addEventListener('click', (e) => {
+    if (e.target.id !== 'copy') return;
+    const txt = `${PLATFORMS[s.platform].name}: ${document.querySelector('.hero').textContent.trim()} ${document.querySelector('.sub').textContent.trim()} (${location.href.split('#')[0]})`;
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { document.getElementById('copied').textContent = 'Copied'; }, () => { document.getElementById('copied').textContent = 'Copy not available'; });
   });
   buildForm();
   update();
