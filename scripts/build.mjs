@@ -9,6 +9,9 @@ const SITE = ORIGIN + BASE;
 const SLUG = 'seller-fee-calculators';
 const dist = path.resolve('dist');
 const key = fs.readFileSync('indexnow.key', 'utf8').trim();
+// Paid spreadsheet link: shown only when config/payment.json has enabled=true and an https checkout URL.
+const pay = JSON.parse(fs.readFileSync('config/payment.json', 'utf8'));
+const SHEET_ON = Boolean(pay.enabled && /^https:\/\//.test(pay.checkoutUrl || ''));
 
 const money = (n) => `${n < 0 ? '−' : ''}$${Math.abs(n).toFixed(2)}`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -167,6 +170,12 @@ const navFor = (up, cur) => [['etsy', 'Etsy'], ['ebay', 'eBay'], ['amazon', 'Ama
 
 const calcBlock = (platform, up) => `<div id="calc" data-platform="${platform}" data-verified="${VERIFIED}" data-sources="${up}sources/"><noscript><p class="note">This calculator needs JavaScript. The fee tables below list every rate we use, and the maths is open source on GitHub.</p></noscript></div><script type="module" src="${up}app.js"></script>`;
 
+const sheetCta = () => SHEET_ON ? `<aside class="sheet-cta" aria-label="Spreadsheet version"><p class="kicker">Selling more than a few things?</p>
+<h2>Get the spreadsheet</h2>
+<p>The same fee maths for all your products at once, plus inventory and cost per item, a monthly P&amp;L and an income-tax set-aside. Works in Excel and Google Sheets. One-off ${esc(pay.price)}, rates dated and sourced like this site.</p>
+<p><a class="btn-sheet" href="${esc(pay.checkoutUrl)}" rel="noopener">Get the spreadsheet (${esc(pay.price)})</a></p>
+<p class="hint">Sold through Gumroad. The calculators on this site stay free.</p></aside>` : '';
+
 const webApp = (name, url, desc) => ({
   '@type': 'WebApplication', name, url, description: desc, applicationCategory: 'BusinessApplication', operatingSystem: 'Any (web browser)',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, inLanguage: 'en', isAccessibleForFree: true,
@@ -200,7 +209,7 @@ ${calcBlock('etsy', '')}
 <section class="prose"><h2>Rates you can trust</h2>
 <p>Every rate comes from the platform's own fee page, read on <strong>${VERIFIED}</strong>, with the link shown on each result. If we cannot verify a platform's rate, we do not show it: Shopify, Stripe and PayPal are listed as <em>unverified, not shown</em> on the <a href="sources/">sources page</a>.</p>
 <h2>Questions</h2>${faqHtml(faq)}
-<p class="note">Want this as a spreadsheet with inventory and tax tracking? <a href="https://github.com/GerardD95/seller-fee-calculators/issues/new?title=Spreadsheet%20version">Tell us what you need</a>. It helps us decide what to build.</p></section>`;
+${SHEET_ON ? sheetCta() : '<p class="note">Want this as a spreadsheet with inventory and tax tracking? <a href="https://github.com/GerardD95/seller-fee-calculators/issues/new?title=Spreadsheet%20version">Tell us what you need</a>. It helps us decide what to build.</p>'}</section>`;
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebSite', name: 'Seller Fee Calculators', url: SITE },
     webApp('Seller Fee Calculators', SITE, 'Marketplace seller fee and profit calculators for Etsy, eBay, Amazon and Gumroad.'),
@@ -228,6 +237,7 @@ ${calcBlock(id, '../')}
 <p>After costs of ${money(r.cost + r.shipCost)}, <strong>you keep ${money(r.profit)}</strong>, a ${(r.margin * 100).toFixed(1)}% margin on ${money(r.revenue)}.</p>
 <h2>What to watch for</h2><ul>${g.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
 <h2>What this calculator leaves out</h2><ul>${p.notes.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+${sheetCta()}
 <h2>Questions</h2>${faqHtml(g.faq)}
 <h2>Sources</h2><ul>${sources}</ul>
 <p>Compare: ${ORDER.filter((x) => x !== id).map((x) => `<a href="../${GUIDES[x].path}">${PLATFORMS[x].name}</a>`).join(', ')}</p>

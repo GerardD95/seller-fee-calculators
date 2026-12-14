@@ -1,0 +1,8 @@
+{
+  "enabled": false,
+  "provider": "gumroad",
+  "checkoutUrl": "",
+  "price": "$15",
+  "productName": "Seller Profit Spreadsheet",
+  "note": "OFF. To turn on: paste the Gumroad product URL (https://...) into checkoutUrl, set enabled=true, push. The free calculators stay free; this only adds a small 'Get the spreadsheet' box."
+}
