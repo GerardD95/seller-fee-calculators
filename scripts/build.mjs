@@ -194,7 +194,7 @@ fs.mkdirSync(dist, { recursive: true });
 <p class="lede">Price, cost, shipping in. Profit, margin and the price to charge out. Sourced fee rates for Etsy, eBay, Amazon and Gumroad. No sign-up.</p></section>
 ${calcBlock('etsy', '')}
 <h2>Fee guides by platform</h2>
-<div class="cards c4">${ORDER.map((id) => `<a class="card" href="${GUIDES[id].path}"><strong>${GUIDES[id].h1.replace(' calculator', '')}</strong><span>${esc(GUIDES[id].lede)}</span></a>`).join('')}</div>
+<div class="cards c4">${ORDER.map((id) => `<a class="card" style="--stamp:${{ etsy: '#c2410c', ebay: '#0b5fd1', amazon: '#232f3e', gumroad: '#c4177a' }[id]}" href="${GUIDES[id].path}"><strong>${GUIDES[id].h1.replace(' calculator', '')}</strong><span>${esc(GUIDES[id].lede)}</span></a>`).join('')}</div>
 <section class="prose"><h2>Rates you can trust</h2>
 <p>Every rate comes from the platform's own fee page, read on <strong>${VERIFIED}</strong>, with the link shown on each result. If we cannot verify a platform's rate, we do not show it: Shopify, Stripe and PayPal are listed as <em>unverified, not shown</em> on the <a href="sources/">sources page</a>.</p>
 <h2>Questions</h2>${faqHtml(faq)}

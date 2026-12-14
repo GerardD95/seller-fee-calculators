@@ -61,6 +61,7 @@ function init(el) {
           ${s.mode === 'charge' ? sel('targetType', 'I want to set my…', [{ value: 'margin', label: 'profit margin (%)' }, { value: 'profit', label: 'profit per item' }], s.targetType, 'data-k="targetType"') : ''}
           ${s.mode === 'charge' ? '<p class="hint">The price you get already includes every fee below, so the profit you ask for is what stays with you.</p>' : ''}
           ${p.hasShipping && !compact ? shipRow : ''}
+          ${p.hasShipping && compact ? '<p class="hint assume" id="assume"></p>' : ''}
           ${primaryOpts}
           <details class="more"${s.open ? ' open' : ''}>
             <summary>${compact && p.hasShipping ? 'More details (shipping, fees, ads, tax)' : 'More details (fees, ads, tax)'}</summary>
@@ -78,8 +79,8 @@ function init(el) {
         </form>
         <div id="bar" class="bar" aria-hidden="true"></div>
         <section class="result" aria-labelledby="rt"><h2 id="rt" class="sr">Result</h2><div id="out"></div></section>
-      </div>
-      <section class="compare card" aria-labelledby="cmp"><h2 id="cmp">Same item on every platform</h2><div id="cmpout"></div></section>`;
+        <section class="compare card" aria-labelledby="cmp"><h2 id="cmp">Same item on every platform</h2><div id="cmpout"></div></section>
+      </div>`;
   }
 
   const inputFor = (platform = s.platform, price = s.price) => {
@@ -149,6 +150,11 @@ function init(el) {
     const dig = rows.find((q) => !PLATFORMS[q.id].hasShipping);
     const bestId = phys[0]?.id;
     watch();
+    const as = document.getElementById('assume');
+    if (as) {
+      const sc = parseFloat(s.shipCharged) || 0; const sp = parseFloat(s.shipCost) || 0;
+      as.innerHTML = sc || sp ? `Assumes ${money(c, sc)} shipping charged and ${money(c, sp)} shipping paid · <button type="button" class="lnk" id="editship">edit</button>` : 'Assumes no shipping.';
+    }
     document.getElementById('cmpout').innerHTML = `<table><thead><tr><th scope="col">Platform</th><th scope="col">Fees</th><th scope="col">You keep</th><th scope="col">Margin</th></tr></thead><tbody>${phys.map(({ id, x }) => `<tr${id === s.platform ? ' class="cur-row"' : ''}><th scope="row">${PLATFORMS[id].name}${id === bestId ? ' <span class="best">best</span>' : ''}</th><td>${money(x.currency, x.fees)}</td><td class="${x.profit < 0 ? 'neg' : 'pos'}">${money(x.currency, x.profit)}</td><td>${pct(x.margin)}</td></tr>`).join('')}</tbody></table><p class="hint">Uses each platform's default category and your price, cost and shipping. Currencies differ if you picked a non-US Etsy country. Ranked by what you keep.</p>${dig ? `<p class="digital"><strong>Digital product?</strong> On Gumroad the same price keeps you ${money(dig.x.currency, dig.x.profit)} (${pct(dig.x.margin)}). Not ranked: digital goods have no shipping.</p>` : ''}`;
   }
 
@@ -191,6 +197,7 @@ function init(el) {
     update();
   });
   el.addEventListener('click', (e) => {
+    if (e.target.id === 'editship') { const d = el.querySelector('.more'); d.open = true; s.open = true; d.querySelector('input')?.focus(); return; }
     if (e.target.id !== 'copy') return;
     const txt = `${PLATFORMS[s.platform].name}: ${document.querySelector('.hero').textContent.trim()} ${document.querySelector('.sub').textContent.trim()} (${location.href.split('#')[0]})`;
     (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { document.getElementById('copied').textContent = 'Copied'; }, () => { document.getElementById('copied').textContent = 'Copy not available'; });
