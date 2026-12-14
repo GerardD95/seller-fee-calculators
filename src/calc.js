@@ -66,7 +66,17 @@ export function solvePrice(input, target) {
   const base = num(input.cost) + num(input.shipCost) + num(input.otherCost) + Math.max(target.profit || 0, 0);
   const limit = Math.max(1000, base * 50);
   const step = 0.25;
+  let prevProfit = -Infinity;
   for (let p = 0; p <= limit; p += step) {
+    const profit = p > 0 ? calculate({ ...input, price: p }).profit : -Infinity;
+    // A fee bracket can jump up inside this step (e.g. Amazon clothing above $15). Then a narrow band of
+    // prices just below the jump can meet the target even though neither step does: check those cents.
+    if (p > 0 && profit < prevProfit - 1e-9) {
+      for (let c = Math.round((p - step) * 100) + 1; c < Math.round(p * 100); c++) {
+        if (ok(c / 100)) return c / 100;
+      }
+    }
+    prevProfit = profit;
     if (p > 0 && ok(p)) {
       let lo = Math.max(p - step, 0);
       for (let c = Math.round(lo * 100) + 1; c <= Math.round(p * 100); c++) {

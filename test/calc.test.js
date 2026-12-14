@@ -112,3 +112,10 @@ test('eBay buyer sales tax: field default via opts, explicit taxPct wins', () =>
   near(calculate({ platform: 'ebay', price: 100, taxPct: 0, opts: { buyerTax: 7 } }).fees, 13.6 + 0.4);
   near(calculate({ platform: 'ebay', price: 100 }).fees, 13.6 + 0.4);
 });
+
+test('solvePrice finds a narrow band just below a fee bracket jump', () => {
+  const input = { platform: 'amazon', price: 15, shipCharged: 10.65, cost: 5.84, shipCost: 8.59, otherCost: 0.5, opts: { variant: 'clothing', fulfilment: 'fba', fbaFee: 5.35 } };
+  const p = solvePrice(input, { margin: 10 });
+  assert.equal(p, 4.28);
+  assert.ok(calculate({ ...input, price: p }).margin >= 0.1);
+});
