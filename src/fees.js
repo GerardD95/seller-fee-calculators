@@ -93,6 +93,7 @@ export const PLATFORMS = {
     variants: opt(ETSY_PP),
     defaultVariant: 'us',
     fields: [
+      { id: 'buyerTax', label: 'Sales tax the buyer pays (%)', type: 'number', default: 0, hint: 'Etsy charges payment processing on the tax too. Leave 0 if you are unsure.' },
       { id: 'adSource', label: 'Did this order come from an Etsy Offsite Ad?', type: 'select', default: 'none', options: [{ value: 'none', label: 'No' }, { value: '15', label: 'Yes, shop under $10,000 a year (15%)' }, { value: '12', label: 'Yes, shop over $10,000 a year (12%)' }], hint: 'Offsite Ads are charged only when a sale came from one.' },
     ],
     sources: [
@@ -127,6 +128,7 @@ export const PLATFORMS = {
     variants: opt(EBAY_CATS),
     defaultVariant: 'most',
     fields: [
+      { id: 'buyerTax', primary: true, label: 'Sales tax the buyer pays (%)', type: 'number', default: 7, hint: "Most US buyers pay sales tax, and eBay's fee is charged on it too. 7% is a typical rate; use 0 for tax-free sales." },
       { id: 'insertion', label: 'Insertion fee per item ($)', type: 'number', default: 0, hint: 'First 250 listings a month are free, then $0.35. Leave 0 if free.' },
     ],
     sources: [{ label: 'eBay Selling fees', url: 'https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822' }],
@@ -198,17 +200,26 @@ export const PLATFORMS = {
     cur: () => '$',
     hasShipping: false,
     variantLabel: 'How did the buyer find you?',
-    variants: [{ value: 'direct', label: 'Your profile or direct link (10% + $0.50)' }, { value: 'discover', label: 'Gumroad Discover marketplace (30%)' }],
+    variants: [
+      { value: 'direct', label: 'Your profile or direct link (10% + $0.50, plus card processing)' },
+      { value: 'directHigh', label: 'Direct link, after $20,000 in sales this month (5% + $0.50, plus card processing)' },
+      { value: 'discover', label: 'Gumroad Discover marketplace (30%, processing included)' },
+    ],
     defaultVariant: 'direct',
     fields: [],
-    sources: [{ label: 'Gumroad pricing', url: 'https://gumroad.com/pricing' }],
+    sources: [{ label: 'Gumroad pricing', url: 'https://gumroad.com/pricing' }, { label: "Gumroad's fees (help center)", url: 'https://gumroad.com/help/article/66-gumroads-fees' }],
     notes: [
       'Gumroad is the Merchant of Record since 1 January 2025 and handles sales tax and VAT, so no buyer tax is added here.',
+      'Card processing (2.9% + $0.30) is charged on top of the 10% + $0.50 fee for direct sales; Discover\'s 30% already includes it. PayPal payments carry PayPal\'s own fees instead, which are not shown here.',
       'Payout and currency-conversion fees by country are not included.',
     ],
     fees(o, f) {
-      if (o.variant === 'discover') return [{ id: 'discover', label: 'Gumroad fee (30% Discover)', amount: (f.price * 30) / 100 }];
-      return [{ id: 'direct', label: 'Gumroad fee (10% + $0.50)', amount: (f.price * 10) / 100 + 0.5 }];
+      if (o.variant === 'discover') return [{ id: 'discover', label: 'Gumroad fee (30% Discover, processing included)', amount: (f.price * 30) / 100 }];
+      const pct = o.variant === 'directHigh' ? 5 : 10;
+      return [
+        { id: 'direct', label: `Gumroad fee (${pct}% + $0.50)`, amount: (f.price * pct) / 100 + 0.5 },
+        { id: 'card', label: 'Card processing (2.9% + $0.30)', amount: (f.price * 2.9) / 100 + 0.3 },
+      ];
     },
   },
 };

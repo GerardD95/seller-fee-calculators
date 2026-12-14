@@ -58,24 +58,25 @@ test('Amazon FBA uses the FBA fee instead of own shipping cost', () => {
   near(r.profit, 30 - 4.5 - 0.99 - 5 - 10);
 });
 
-test('Gumroad direct and Discover', () => {
-  near(calculate({ platform: 'gumroad', price: 20 }).fees, 2.5);
+test('Gumroad direct (fee + card processing), high-volume and Discover', () => {
+  near(calculate({ platform: 'gumroad', price: 20 }).fees, 2.5 + 0.88);
+  near(calculate({ platform: 'gumroad', price: 20, opts: { variant: 'directHigh' } }).fees, 1.5 + 0.88);
   near(calculate({ platform: 'gumroad', price: 20, opts: { variant: 'discover' } }).fees, 6);
   assert.equal(calculate({ platform: 'gumroad', price: 20, shipCharged: 9, shipCost: 9 }).revenue, 20);
 });
 
 test('margin, ad spend, other costs, income tax set-aside, quantity', () => {
   const r = calculate({ platform: 'gumroad', price: 100, otherCost: 5, adPct: 10, incomeTaxPct: 20, quantity: 3 });
-  near(r.profit, 100 - 10.5 - 5 - 10);
-  near(r.margin, 0.745);
-  near(r.incomeTax, 14.9);
-  near(r.totals.profit, 74.5 * 3);
+  near(r.profit, 100 - 10.5 - 3.2 - 5 - 10);
+  near(r.margin, 0.713);
+  near(r.incomeTax, 14.26);
+  near(r.totals.profit, 71.3 * 3);
 });
 
 test('solvePrice returns the cheapest cent that hits the target', () => {
   const input = { platform: 'gumroad', cost: 0 };
   const p = solvePrice(input, { profit: 10 });
-  assert.equal(p, 11.67);
+  assert.equal(p, 12.4);
   assert.ok(calculate({ ...input, price: p }).profit >= 10);
   assert.ok(calculate({ ...input, price: p - 0.01 }).profit < 10);
 });
@@ -104,4 +105,10 @@ test('bad input never produces NaN', () => {
   const r = calculate({ platform: 'etsy', price: 'abc', cost: -5, quantity: 0 });
   assert.ok(Object.values(r.totals).every(Number.isFinite));
   assert.equal(r.qty, 1);
+});
+
+test('eBay buyer sales tax: field default via opts, explicit taxPct wins', () => {
+  near(calculate({ platform: 'ebay', price: 100, opts: { buyerTax: 7 } }).fees, 13.6 * 1.07 + 0.4);
+  near(calculate({ platform: 'ebay', price: 100, taxPct: 0, opts: { buyerTax: 7 } }).fees, 13.6 + 0.4);
+  near(calculate({ platform: 'ebay', price: 100 }).fees, 13.6 + 0.4);
 });

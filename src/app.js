@@ -48,7 +48,6 @@ function init(el) {
     const primaryOpts = p.fields.filter((f) => f.primary).map(optHtml).join('');
     const shipRow = p.hasShipping ? `<div class="row2">${field('shipCharged', `Shipping you charge the buyer ${cur}`, s.shipCharged)}${field('shipCost', `Shipping you pay ${cur}`, s.shipCost)}</div>` : '';
     const platOpts = p.fields.filter((f) => !f.primary).map(optHtml).join('');
-    const taxField = p.id === 'etsy' || p.id === 'ebay' ? field('taxPct', 'Sales tax the buyer pays (%)', s.taxPct, 'placeholder="0"') + '<small class="hint">Both platforms charge fees on the tax too. Leave 0 if you are unsure.</small>' : '';
     el.innerHTML = `
       <div class="tags" role="group" aria-label="Platform">${tags}</div>
       <div class="segs" role="group" aria-label="Calculator mode">${modes}</div>
@@ -72,7 +71,6 @@ function init(el) {
             ${field('otherCost', `Other costs per item (packaging, labels) ${cur}`, s.otherCost, 'placeholder="0"')}
             ${field('goal', 'Margin goal for the “price for” figure (%)', s.goal, 'placeholder="30"')}
             ${field('adPct', 'Ad spend (% of price)', s.adPct, 'placeholder="0"')}
-            ${taxField}
             ${field('incomeTaxPct', 'Income tax to set aside (% of profit)', s.incomeTaxPct, 'placeholder="0"')}
             <small class="hint">Shows what is left after you put that share of profit aside. We do not know your tax situation; ask an accountant.</small>
           </details>

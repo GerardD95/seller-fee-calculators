@@ -10,10 +10,12 @@ export function calculate(input) {
   const p = PLATFORMS[input.platform];
   if (!p) throw new Error(`Unknown platform: ${input.platform}`);
   const o = { variant: p.defaultVariant, ...(input.opts || {}) };
+  // Buyer sales tax: an explicit taxPct wins, otherwise the platform field (eBay defaults to 7% in the app).
+  const taxPct = input.taxPct !== undefined && input.taxPct !== '' ? num(input.taxPct) : num(o.buyerTax);
   const f = {
     price: num(input.price),
     ship: p.hasShipping ? num(input.shipCharged) : 0,
-    tax: p.id === 'ebay' || p.id === 'etsy' ? (num(input.price) + (p.hasShipping ? num(input.shipCharged) : 0)) * num(input.taxPct) / 100 : 0,
+    tax: p.id === 'ebay' || p.id === 'etsy' ? (num(input.price) + (p.hasShipping ? num(input.shipCharged) : 0)) * taxPct / 100 : 0,
   };
   const lines = p.fees(o, f).map((l) => ({ ...l, amount: r2(l.amount) }));
   const fees = r2(lines.reduce((s, l) => s + l.amount, 0));

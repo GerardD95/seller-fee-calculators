@@ -12,4 +12,4 @@
 > Etsy, eBay, Amazon and Gumroad. Each rate is read from the official fee page and cited with the date; platforms I could not verify (Shopify, Stripe, PayPal) are listed as "unverified, not shown". Static site, maths unit-tested, nothing leaves your browser. https://gerardd95.github.io/seller-fee-calculators/ — corrections welcome.
 
 ## Gumroad creators
-> Gumroad takes 10% + $0.50 on direct sales and 30% via Discover. To net $10 on a direct sale, charge $11.67. Calculator: https://gerardd95.github.io/seller-fee-calculators/gumroad-fee-calculator/
+> Gumroad takes 10% + $0.50 on direct sales, plus 2.9% + $0.30 card processing, and 30% via Discover (processing included). To net $10 on a direct sale, charge $12.40. Calculator: https://gerardd95.github.io/seller-fee-calculators/gumroad-fee-calculator/
